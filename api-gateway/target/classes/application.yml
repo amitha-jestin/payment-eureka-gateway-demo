@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Discovery locator is disabled so we use explicit, readable route definitions below.
+      # Enable it (discovery.locator.enabled: true) for automatic route generation.
+      discovery:
+        locator:
+          enabled: false
+
+      routes:
+        # -----------------------------------------------------------------------
+        # USER-SERVICE route
+        # lb://user-service  →  Spring Cloud LoadBalancer picks a healthy instance
+        #                        registered in Eureka under the name "user-service"
+        # -----------------------------------------------------------------------
+        - id: user-service-route
+          uri: lb://user-service
+          predicates:
+            - Path=/users/**
+          filters:
+            - StripPrefix=0
+
+        # -----------------------------------------------------------------------
+        # ORDER-SERVICE route
+        # -----------------------------------------------------------------------
+        - id: order-service-route
+          uri: lb://order-service
+          predicates:
+            - Path=/orders/**
+          filters:
+            - StripPrefix=0
+
+        # -----------------------------------------------------------------------
+        # PAYMENT-SERVICE route
+        # -----------------------------------------------------------------------
+        - id: payment-service-route
+          uri: lb://payment-service
+          predicates:
+            - Path=/payments/**
+          filters:
+            - StripPrefix=0
+
+# Register the gateway itself with Eureka (useful for observability dashboards)
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, gateway
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG   # shows route matching in console

@@ -1,0 +1,25 @@
+server:
+  port: 8081   # Run a second instance with --server.port=8084 to demo load balancing
+
+spring:
+  application:
+    # This name is used as the service ID in Eureka.
+    # The gateway routes to lb://user-service — it must match exactly.
+    name: user-service
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    # Register with IP so the gateway can reach instances on other ports/hosts
+    prefer-ip-address: true
+    # Heartbeat / lease settings (shortened for faster dev feedback)
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

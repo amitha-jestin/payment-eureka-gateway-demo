@@ -1,0 +1,21 @@
+server:
+  port: 8082   # Run a second instance with --server.port=8085 to demo load balancing
+
+spring:
+  application:
+    name: order-service   # Must match lb://order-service in the gateway config
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
